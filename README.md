@@ -4,23 +4,17 @@ Proyecto Android de lucha 2D inspirado en los juegos de pelea pixel-art de Narut
 
 ## Motor base
 
-Este proyecto usa **[Anifight](https://github.com/UtkarshDeoli/anifight)** como motor base: un motor Android nativo en C++20 compatible con datos MUGEN 1.0.
+Este proyecto usa [Anifight](https://github.com/UtkarshDeoli/anifight), un motor Android nativo en C++20 compatible con datos MUGEN 1.0. El código se obtiene desde el repositorio original durante la compilación. Se conserva su licencia MIT y sus avisos de copyright.
 
-El código del motor se obtiene desde su repositorio original durante la compilación. Se conserva su licencia MIT y sus avisos de copyright. Este repositorio contiene nuestra configuración de proyecto y el flujo de compilación; todavía no incluye personajes ni recursos oficiales de Naruto.
+El motor original incluye su propio contenido de demostración, no personajes oficiales de Naruto. Los personajes, sprites, música y escenarios de terceros se incorporarán únicamente cuando tengamos permiso o una licencia que permita distribuirlos.
 
-## Crear un APK
+## Compilar el APK
 
-1. Abrí la pestaña **Actions** de este repositorio.
-2. Elegí **Build Android APK**.
-3. Tocá **Run workflow** y confirmá.
-4. Cuando termine, entrá en la ejecución y descargá el artefacto **Naruto-Ultimate-Fighter-debug-apk**.
+El flujo de GitHub Actions **Build Android APK** descarga Anifight, prepara Android SDK/NDK y ejecuta Gradle para generar un APK de depuración para dispositivos arm64.
 
-El APK inicial será el motor Anifight sin personajes de Naruto personalizados. Luego iremos adaptando el menú, la selección, los escenarios, los controles y las mecánicas del juego.
+1. Abrí la pestaña **Actions**.
+2. Entrá en **Build Android APK**.
+3. Elegí **Run workflow** si querés iniciar una compilación manual.
+4. Al finalizar, descargá **Naruto-Ultimate-Fighter-debug-apk** desde Artifacts.
 
-## Requisitos del dispositivo
-
-Android 7.0 o superior y arquitectura arm64-v8a. El objetivo de prueba es un teléfono Android.
-
-## Recursos
-
-Los personajes, sprites, música y escenarios de terceros deben agregarse únicamente cuando tengamos permiso para usarlos o una licencia que permita su distribución.
+La primera compilación sirve para validar el motor en el teléfono. Después adaptaremos la interfaz, el roster, los escenarios y las mecánicas del juego.
