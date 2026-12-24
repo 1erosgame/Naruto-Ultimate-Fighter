@@ -128,6 +128,115 @@ if title_cpp.exists():
     cpp = cpp.replace("UP/DOWN TO CHOOSE - START TO CONFIRM", "ELEGIR - START PARA CONFIRMAR")
     title_cpp.write_text(cpp, encoding="utf-8")
 
+# ---------------------------------------------------------------------------
+# Full-screen Android presentation and touch-only title menu.
+#
+# The upstream MUGEN coordinate space is 320x240. "fit" letterboxes that
+# 4:3 canvas on a phone, leaving a small central picture; stretch fills the
+# landscape display. The artwork remains pixel-art and the approved logo
+# generator above is deliberately untouched.
+cfg = ROOT / "tools/screenpack/data/mugen.cfg"
+cfg_text = cfg.read_text(encoding="utf-8")
+if "aspect = fit" not in cfg_text:
+    raise RuntimeError("Expected aspect = fit setting was not found")
+cfg.write_text(cfg_text.replace("aspect = fit", "aspect = stretch"), encoding="utf-8")
+
+# Hide the on-screen fighting pad by default. Only the actual fight screen
+# opts back in, so menus and character selection stay clean.
+screen_header = ROOT / "app/src/main/cpp/engine/screen.h"
+screen_text = screen_header.read_text(encoding="utf-8")
+old_pad_default = "virtual bool wantsTouchPad() const { return true; }"
+if old_pad_default not in screen_text:
+    raise RuntimeError("Could not find default touch-pad visibility")
+screen_header.write_text(screen_text.replace(
+    old_pad_default, "virtual bool wantsTouchPad() const { return false; }"
+), encoding="utf-8")
+
+fight_header = ROOT / "app/src/main/cpp/engine/screens/fight_screen.h"
+fight_text = fight_header.read_text(encoding="utf-8")
+fight_anchor = "    [[nodiscard]] bool fadesTouchPad() const override { return true; }"
+if fight_anchor not in fight_text:
+    raise RuntimeError("Could not find FightScreen touch-pad override")
+fight_text = fight_text.replace(
+    fight_anchor,
+    fight_anchor + "\\n    [[nodiscard]] bool wantsTouchPad() const override { return true; }"
+)
+fight_header.write_text(fight_text, encoding="utf-8")
+
+# The title menu accepts raw taps but never draws the combat pad.
+title_header = ROOT / "app/src/main/cpp/engine/screens/title_screen.h"
+title_h = title_header.read_text(encoding="utf-8")
+title_decl = "    void update(double dt, const InputState& input) override;\\n    void draw(Renderer& renderer) override;"
+if title_decl not in title_h:
+    raise RuntimeError("Could not find title screen declarations")
+title_h = title_h.replace(
+    title_decl,
+    title_decl + "\\n    void touch(const std::vector<touchpad::Contact>& contacts) override;\\n"
+    "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }"
+)
+title_h = title_h.replace(
+    "    int leaveTick_ = 0;",
+    "    int leaveTick_ = 0;\\n    int lastTouchFinger_ = -1;"
+)
+title_header.write_text(title_h, encoding="utf-8")
+
+title_cpp = ROOT / "app/src/main/cpp/engine/screens/title_screen.cpp"
+title_c = title_cpp.read_text(encoding="utf-8")
+touch_impl = """void TitleScreen::touch(const std::vector<touchpad::Contact>& contacts) {
+    if (contacts.empty()) {
+        lastTouchFinger_ = -1;
+        return;
+    }
+    const touchpad::Contact& finger = contacts.front();
+    if (finger.id == lastTouchFinger_ || leaving_ || engine() == nullptr) return;
+    lastTouchFinger_ = finger.id;
+
+    // Convert the finger from real phone pixels into the same 320x240 menu
+    // coordinates used to draw the labels. A tap on a label selects and opens it.
+    float virtualX = 0.0f;
+    float virtualY = 0.0f;
+    engine()->renderer().framebufferToVirtual(finger.x, finger.y, &virtualX, &virtualY);
+    (void)virtualX;
+    const TitleInfo& title = game_.system().title;
+    const float spacing = title.menuItemSpacing.y > 0.0f ? title.menuItemSpacing.y : 12.0f;
+    const float row = (virtualY - title.menuPos.y) / spacing;
+    const int index = static_cast<int>(row + 0.5f);
+    if (index < 0 || index >= visibleItemCount() ||
+        row < -0.45f || row > static_cast<float>(visibleItemCount() - 1) + 0.45f) {
+        return;
+    }
+
+    selected_ = firstVisible_ + index;
+    if (selected_ < 0 || selected_ >= static_cast<int>(items_.size())) return;
+    if (title.fadeOutTime <= 0) {
+        activate();
+    } else {
+        leaving_ = true;
+        leaveTick_ = 0;
+    }
+}
+
+"""
+if "void TitleScreen::touch(" not in title_c:
+    marker = "void TitleScreen::update(double dt, const InputState& input) {"
+    if marker not in title_c:
+        raise RuntimeError("Could not find title update insertion point")
+    title_c = title_c.replace(marker, touch_impl + marker, 1)
+title_cpp.write_text(title_c, encoding="utf-8")
+
+# The splash card is also tap-to-skip, without showing combat controls.
+splash_header = ROOT / "app/src/main/cpp/engine/screens/splash_screen.h"
+splash_h = splash_header.read_text(encoding="utf-8")
+splash_anchor = "    [[nodiscard]] bool wantsTouchPad() const override { return false; }"
+if splash_anchor not in splash_h:
+    raise RuntimeError("Could not find splash touch-pad override")
+splash_h = splash_h.replace(
+    splash_anchor,
+    splash_anchor + "\\n    [[nodiscard]] bool acceptsTouchInput() const override { return true; }",
+    1
+)
+splash_header.write_text(splash_h, encoding="utf-8")
+
 # Use the exact approved pixel-art cover as the Android launcher icon.
 icon_source = ROOT / "assets/launcher_icon.jpg"
 if not icon_source.exists():
