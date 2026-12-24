@@ -339,6 +339,8 @@ stage_touch = """void StageSelectScreen::touch(const std::vector<touchpad::Conta
     float y = 0.0f;
     engine()->renderer().framebufferToVirtual(finger.x, finger.y, &x, &y);
     (void)x;
+    if (y < kListTop - kRowStep * 0.5f ||
+        y > kListTop + (kVisibleRows - 0.5f) * kRowStep) return;
     const int row = static_cast<int>((y - kListTop + kRowStep * 0.5f) / kRowStep);
     if (row < 0 || row >= kVisibleRows) return;
     const int index = firstVisible_ + row;
