@@ -242,23 +242,29 @@ strings.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <
 
 
 
-// Character and stage selection use direct taps too. The fighting pad remains
-// hidden until FightScreen; every pre-fight choice is made on the screen itself.
-const selectHeader = ROOT / "app/src/main/cpp/engine/screens/select_screen.h";
-let selectH = selectHeader.read_text(encoding="utf-8");
-const selectDecl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;";
-if (!selectH.includes(selectDecl)) throw new RuntimeError("Could not find SelectScreen declarations");
-selectH = selectH.replace(selectDecl,
-    "    void update(double dt, const InputState& input) override;\n" +
-    "    void touch(const std::vector<touchpad::Contact>& contacts) override;\n" +
-    "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }\n" +
-    "    void draw(Renderer& renderer) override;");
-selectH = selectH.replace("    long long tick_ = 0;", "    int lastTouchFinger_ = -1;\n    long long tick_ = 0;");
-selectHeader.write_text(selectH, encoding="utf-8");
+# Character and stage selection use direct taps too. The fighting pad remains
+# hidden until FightScreen; every pre-fight choice is made on the screen itself.
+select_header = ROOT / "app/src/main/cpp/engine/screens/select_screen.h"
+select_h = select_header.read_text(encoding="utf-8")
+select_decl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;"
+if select_decl not in select_h:
+    raise RuntimeError("Could not find SelectScreen declarations")
+select_h = select_h.replace(
+    select_decl,
+    "    void update(double dt, const InputState& input) override;\n"
+    "    void touch(const std::vector<touchpad::Contact>& contacts) override;\n"
+    "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }\n"
+    "    void draw(Renderer& renderer) override;"
+)
+select_h = select_h.replace(
+    "    long long tick_ = 0;",
+    "    int lastTouchFinger_ = -1;\n    long long tick_ = 0;"
+)
+select_header.write_text(select_h, encoding="utf-8")
 
-const selectCpp = ROOT / "app/src/main/cpp/engine/screens/select_screen.cpp";
-let selectC = selectCpp.read_text(encoding="utf-8");
-const selectTouch = `void SelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
+select_cpp = ROOT / "app/src/main/cpp/engine/screens/select_screen.cpp"
+select_c = select_cpp.read_text(encoding="utf-8")
+select_touch = """void SelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
     if (contacts.empty()) {
         lastTouchFinger_ = -1;
         return;
@@ -288,33 +294,39 @@ const selectTouch = `void SelectScreen::touch(const std::vector<touchpad::Contac
     confirm();
 }
 
-`;
-if (!selectC.includes("void SelectScreen::touch(")) {
-    const marker = "void SelectScreen::update(double dt, const InputState& input) {";
-    if (!selectC.includes(marker)) throw new RuntimeError("Could not find SelectScreen update");
-    selectC = selectC.replace(marker, selectTouch + marker, 1);
-}
-selectC = selectC.replace("A: FIGHT - B: BACK", "TOCA UN PERSONAJE PARA ELEGIR");
-selectC = selectC.replace("A: LOCK IN FOR P2 PICK - B: UNDO", "TOCA UN PERSONAJE PARA P2");
-selectC = selectC.replace("A: LOCK IN   B: UNDO", "TOCA UN PERSONAJE PARA P2");
-selectC = selectC.replace("A: FIGHT   B: BACK", "TOCA UN PERSONAJE PARA ELEGIR");
-selectCpp.write_text(selectC, encoding="utf-8");
+"""
+if "void SelectScreen::touch(" not in select_c:
+    marker = "void SelectScreen::update(double dt, const InputState& input) {"
+    if marker not in select_c:
+        raise RuntimeError("Could not find SelectScreen update")
+    select_c = select_c.replace(marker, select_touch + marker, 1)
+select_c = select_c.replace("A: FIGHT - B: BACK", "TOCA UN PERSONAJE PARA ELEGIR")
+select_c = select_c.replace("A: LOCK IN FOR P2 PICK - B: UNDO", "TOCA UN PERSONAJE PARA P2")
+select_c = select_c.replace("A: LOCK IN   B: UNDO", "TOCA UN PERSONAJE PARA P2")
+select_c = select_c.replace("A: FIGHT   B: BACK", "TOCA UN PERSONAJE PARA ELEGIR")
+select_cpp.write_text(select_c, encoding="utf-8")
 
-const stageHeader = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.h";
-let stageH = stageHeader.read_text(encoding="utf-8");
-const stageDecl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;";
-if (!stageH.includes(stageDecl)) throw new RuntimeError("Could not find StageSelectScreen declarations");
-stageH = stageH.replace(stageDecl,
-    "    void update(double dt, const InputState& input) override;\n" +
-    "    void touch(const std::vector<touchpad::Contact>& contacts) override;\n" +
-    "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }\n" +
-    "    void draw(Renderer& renderer) override;");
-stageH = stageH.replace("    long long tick_ = 0;", "    int lastTouchFinger_ = -1;\n    long long tick_ = 0;");
-stageHeader.write_text(stageH, encoding="utf-8");
+stage_header = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.h"
+stage_h = stage_header.read_text(encoding="utf-8")
+stage_decl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;"
+if stage_decl not in stage_h:
+    raise RuntimeError("Could not find StageSelectScreen declarations")
+stage_h = stage_h.replace(
+    stage_decl,
+    "    void update(double dt, const InputState& input) override;\n"
+    "    void touch(const std::vector<touchpad::Contact>& contacts) override;\n"
+    "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }\n"
+    "    void draw(Renderer& renderer) override;"
+)
+stage_h = stage_h.replace(
+    "    long long tick_ = 0;",
+    "    int lastTouchFinger_ = -1;\n    long long tick_ = 0;"
+)
+stage_header.write_text(stage_h, encoding="utf-8")
 
-const stageCpp = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.cpp";
-let stageC = stageCpp.read_text(encoding="utf-8");
-const stageTouch = `void StageSelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
+stage_cpp = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.cpp"
+stage_c = stage_cpp.read_text(encoding="utf-8")
+stage_touch = """void StageSelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
     if (contacts.empty()) {
         lastTouchFinger_ = -1;
         return;
@@ -335,15 +347,17 @@ const stageTouch = `void StageSelectScreen::touch(const std::vector<touchpad::Co
     choose(stageAt(selected_));
 }
 
-`;
-if (!stageC.includes("void StageSelectScreen::touch(")) {
-    const marker = "void StageSelectScreen::update(double dt, const InputState& input) {";
-    if (!stageC.includes(marker)) throw new RuntimeError("Could not find StageSelectScreen update");
-    stageC = stageC.replace(marker, stageTouch + marker, 1);
-}
-stageC = stageC.replace("SELECT STAGE", "ELEGIR ESCENARIO");
-stageC = stageC.replace("UP/DOWN TO CHOOSE - A TO FIGHT - B TO GO BACK",
-                        "TOCA UN ESCENARIO PARA PELEAR");
-stageCpp.write_text(stageC, encoding="utf-8");
+"""
+if "void StageSelectScreen::touch(" not in stage_c:
+    marker = "void StageSelectScreen::update(double dt, const InputState& input) {"
+    if marker not in stage_c:
+        raise RuntimeError("Could not find StageSelectScreen update")
+    stage_c = stage_c.replace(marker, stage_touch + marker, 1)
+stage_c = stage_c.replace("SELECT STAGE", "ELEGIR ESCENARIO")
+stage_c = stage_c.replace(
+    "UP/DOWN TO CHOOSE - A TO FIGHT - B TO GO BACK",
+    "TOCA UN ESCENARIO PARA PELEAR"
+)
+stage_cpp.write_text(stage_c, encoding="utf-8")
 
 print("Naruto Ultimate Fighter branding applied.")
