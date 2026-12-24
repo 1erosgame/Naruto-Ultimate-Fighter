@@ -128,45 +128,15 @@ if title_cpp.exists():
     cpp = cpp.replace("UP/DOWN TO CHOOSE - START TO CONFIRM", "ELEGIR - START PARA CONFIRMAR")
     title_cpp.write_text(cpp, encoding="utf-8")
 
-# A proper Android launcher icon, generated at build time in all legacy densities.
-res = ROOT / "app/src/main/res"
-font_candidates = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-]
-font_path = next((p for p in font_candidates if Path(p).exists()), None)
-def get_font(size):
-    return ImageFont.truetype(font_path, size) if font_path else ImageFont.load_default()
-
-def make_icon(size: int) -> Image.Image:
-    im = Image.new("RGBA", (size, size), (9, 10, 16, 255))
-    d = ImageDraw.Draw(im)
-    m = int(size * .07)
-    d.rounded_rectangle((m, m, size-m, size-m), radius=int(size*.19),
-                        fill=(15, 17, 25, 255), outline=(224, 74, 42, 255),
-                        width=max(2, size//32))
-    cx, cy = size//2, int(size*.43)
-    # Three concentric chakra arcs, plus a central spiral.
-    for r, col, w in [(int(size*.30), (119, 31, 35, 255), max(2,size//28)),
-                      (int(size*.24), (238, 102, 43, 255), max(2,size//35))]:
-        d.arc((cx-r, cy-r, cx+r, cy+r), 205, 510, fill=col, width=w)
-    points = []
-    for i in range(300):
-        t = i / 299 * math.pi * 4.5
-        r = size * (.012 + .20 * i / 299)
-        points.append((cx + math.cos(t)*r, cy + math.sin(t)*r))
-    d.line(points, fill=(244, 139, 62, 255), width=max(2,size//30), joint="curve")
-    label = "NUF"
-    f = get_font(int(size*.22))
-    box = d.textbbox((0,0), label, font=f, stroke_width=0)
-    tw, th = box[2]-box[0], box[3]-box[1]
-    d.text(((size-tw)/2, size*.70), label, font=f, fill=(245, 240, 224, 255))
-    return im
-
+# Use the exact approved pixel-art cover as the Android launcher icon.
+icon_source = ROOT / "assets/launcher_icon.jpg"
+if not icon_source.exists():
+    raise RuntimeError("Approved launcher icon artwork is missing")
+approved_icon = Image.open(icon_source).convert("RGBA")
 for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
     folder = res / f"mipmap-{density}"
     folder.mkdir(parents=True, exist_ok=True)
-    make_icon(size).save(folder / "ic_launcher.png")
+    approved_icon.resize((size, size), Image.Resampling.LANCZOS).save(folder / "ic_launcher.png")
 
 manifest = ROOT / "app/src/main/AndroidManifest.xml"
 xml = manifest.read_text(encoding="utf-8")
