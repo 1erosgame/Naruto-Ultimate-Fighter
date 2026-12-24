@@ -46,7 +46,7 @@ jobs:
           mkdir -p THIRD_PARTY_LICENSES
           cp engine/LICENSE THIRD_PARTY_LICENSES/ANIFIGHT-MIT.txt
           rm -rf engine
-          sed -i 's/<string name="app_name">Anifight<\/string>/<string name="app_name">Naruto Ultimate Fighter<\/string>/' app/src/main/res/values/strings.xml
+          python3 tools/brand_naruto.py
 
       - name: Build debug APK
         run: |
