@@ -108,10 +108,10 @@ replacements = {
     'name = "Anifight Default"': 'name = "Naruto Ultimate Fighter"',
     'menu.pos = 160,116': 'menu.pos = 160,126',
     'menu.boxcursor.coords = -40,-9,39,2': 'menu.boxcursor.coords = -76,-9,76,2',
-    'menu.itemname.arcade = "ARCADE"': 'menu.itemname.arcade = "UN JUGADOR"',
-    'menu.itemname.versus = "VS MODE"': 'menu.itemname.versus = "VERSUS"',
+    'menu.itemname.arcade = "ARCADE"': 'menu.itemname.arcade = "MODO ARCADE"',
+    'menu.itemname.versus = "VS MODE"': 'menu.itemname.versus = "MODO VERSUS"',
     'menu.itemname.training = "ENGINE TEST"': 'menu.itemname.training = ""',
-    'menu.itemname.options = "OPTIONS"': 'menu.itemname.options = "CONTROLES"',
+    'menu.itemname.options = "OPTIONS"': 'menu.itemname.options = "OPCIONES"',
     'menu.itemname.exit = "EXIT"': 'menu.itemname.exit = "SALIR"',
     'start = 80,36': 'start = 50,26',
 }
@@ -133,6 +133,7 @@ icon_source = ROOT / "assets/launcher_icon.jpg"
 if not icon_source.exists():
     raise RuntimeError("Approved launcher icon artwork is missing")
 approved_icon = Image.open(icon_source).convert("RGBA")
+res = ROOT / "app/src/main/res"
 for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
     folder = res / f"mipmap-{density}"
     folder.mkdir(parents=True, exist_ok=True)
