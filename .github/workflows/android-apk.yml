@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install asset generator dependency
+        run: python -m pip install --upgrade pillow
+
+      - name: Get Anifight engine source
+        run: |
+          git clone --depth 1 https://github.com/UtkarshDeoli/anifight.git engine
+          rsync -a --exclude='.git' --exclude='README.md' --exclude='LICENSE' engine/ ./
+          mkdir -p THIRD_PARTY_LICENSES
+          cp engine/LICENSE THIRD_PARTY_LICENSES/ANIFIGHT-MIT.txt
+          rm -rf engine
+          sed -i 's/<string name="app_name">Anifight<\/string>/<string name="app_name">Naruto Ultimate Fighter<\/string>/' app/src/main/res/values/strings.xml
+
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naruto-Ultimate-Fighter-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
