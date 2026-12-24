@@ -159,24 +159,24 @@ if fight_anchor not in fight_text:
     raise RuntimeError("Could not find FightScreen touch-pad override")
 fight_text = fight_text.replace(
     fight_anchor,
-    fight_anchor + "\\n    [[nodiscard]] bool wantsTouchPad() const override { return true; }"
+    fight_anchor + "\n    [[nodiscard]] bool wantsTouchPad() const override { return true; }"
 )
 fight_header.write_text(fight_text, encoding="utf-8")
 
 # The title menu accepts raw taps but never draws the combat pad.
 title_header = ROOT / "app/src/main/cpp/engine/screens/title_screen.h"
 title_h = title_header.read_text(encoding="utf-8")
-title_decl = "    void update(double dt, const InputState& input) override;\\n    void draw(Renderer& renderer) override;"
+title_decl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;"
 if title_decl not in title_h:
     raise RuntimeError("Could not find title screen declarations")
 title_h = title_h.replace(
     title_decl,
-    title_decl + "\\n    void touch(const std::vector<touchpad::Contact>& contacts) override;\\n"
+    title_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;\n"
     "    [[nodiscard]] bool acceptsTouchInput() const override { return true; }"
 )
 title_h = title_h.replace(
     "    int leaveTick_ = 0;",
-    "    int leaveTick_ = 0;\\n    int lastTouchFinger_ = -1;"
+    "    int leaveTick_ = 0;\n    int lastTouchFinger_ = -1;"
 )
 title_header.write_text(title_h, encoding="utf-8")
 
@@ -232,7 +232,7 @@ if splash_anchor not in splash_h:
     raise RuntimeError("Could not find splash touch-pad override")
 splash_h = splash_h.replace(
     splash_anchor,
-    splash_anchor + "\\n    [[nodiscard]] bool acceptsTouchInput() const override { return true; }",
+    splash_anchor + "\n    [[nodiscard]] bool acceptsTouchInput() const override { return true; }",
     1
 )
 splash_header.write_text(splash_h, encoding="utf-8")
