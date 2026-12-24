@@ -19,53 +19,34 @@ gen_path = ROOT / "tools/screenpack/gen.py"
 gen = gen_path.read_text(encoding="utf-8")
 
 new_bg = r'''def make_title_bg() -> Canvas:
-    """Original dark shinobi-night title art with a red chakra spiral."""
-    c = Canvas(320, 240)
-    for y in range(240):
-        shade = 5 if y < 110 else (RAMP_START + min(12, (y - 110) // 11))
-        for x in range(320):
-            c.set(x, y, shade)
+    """Load the approved Konoha pixel-art scene into the real MUGEN title sprite."""
+    import base64
+    import io
+    from PIL import Image
 
-    # Distant night ridges and a low village silhouette.
-    for x in range(320):
-        ridge = 158 + int(9 * math.sin(x * 0.035) + 5 * math.sin(x * 0.081))
-        for y in range(ridge, 240):
-            c.set(x, y, 7 if y < 194 else 4)
-    for x in range(0, 320, 19):
-        h = 10 + ((x * 7) % 18)
-        c.rect(x, 202 - h, 9, h, 5)
-        c.rect(x + 3, 196 - h, 2, 5, 13)
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    encoded_path = os.path.join(root, "assets", "title_konoha.png.b64")
+    with open(encoded_path, "r", encoding="ascii") as handle:
+        encoded = handle.read().strip()
+    source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGB")
+    source = source.resize((320, 240), Image.Resampling.LANCZOS)
 
-    # Subtle falling streaks in the sky.
-    for i in range(28):
-        x = (i * 47 + 13) % 320
-        y = (i * 31 + 7) % 145
-        for j in range(7 + (i % 5)):
-            c.set(x - j // 3, y + j, 3 if i % 3 else 7)
+    # Palette index zero is MUGEN transparency. Reserve it for magenta, which
+    # does not occur in the scene, and quantize into the remaining 255 colours.
+    palette_image = Image.new("P", (1, 1))
+    palette_values = [255, 0, 255]
+    for red, green, blue in PALETTE[1:]:
+        palette_values.extend((red, green, blue))
+    palette_image.putpalette(palette_values)
+    indexed = source.quantize(palette=palette_image, dither=Image.Dither.FLOYDSTEINBERG)
 
-    # A large, stylised chakra seal on the right; entirely original pixel art.
-    cx, cy = 242, 112
-    for y in range(240):
-        for x in range(320):
-            d = math.hypot(x - cx, y - cy)
-            if 42 <= d <= 45:
-                c.set(x, y, 7)
-            elif 37 <= d <= 39:
-                c.set(x, y, 13)
-    for step in range(1200):
-        t = step / 1199.0 * math.pi * 5.4
-        radius = 2.0 + step / 1199.0 * 34.0
-        x = int(round(cx + math.cos(t) * radius))
-        y = int(round(cy + math.sin(t) * radius))
-        c.set(x, y, 13 if step % 5 else 6)
-        c.set(x + 1, y, 7)
-    # Three short red brush strokes give the seal a hand-painted feel.
-    for k in range(3):
-        for j in range(30):
-            x = 185 + j
-            y = 67 + k * 8 + int(math.sin(j * 0.13 + k) * 3)
-            c.set(x, y, 7 if k != 1 else 13)
-    return c'''
+    canvas = Canvas(320, 240)
+    canvas.px[:] = bytes(indexed.getdata())
+    return canvas'''
+
+new_ground = r'''def make_ground_tile() -> Canvas:
+    """Transparent: the Konoha artwork already contains its own arena floor."""
+    return Canvas(32, 24)'''
 
 new_logo = r'''def make_logo() -> Canvas:
     """Two-line NARUTO / ULTIMATE FIGHTER wordmark in crisp pixel lettering."""
@@ -98,6 +79,7 @@ new_logo = r'''def make_logo() -> Canvas:
     return c'''
 
 gen = replace_function(gen, "make_title_bg", new_bg)
+gen = replace_function(gen, "make_ground_tile", new_ground)
 gen = replace_function(gen, "make_logo", new_logo)
 gen_path.write_text(gen, encoding="utf-8")
 
@@ -125,7 +107,7 @@ system_path.write_text(system, encoding="utf-8")
 title_cpp = ROOT / "app/src/main/cpp/engine/screens/title_screen.cpp"
 if title_cpp.exists():
     cpp = title_cpp.read_text(encoding="utf-8")
-    cpp = cpp.replace("UP/DOWN TO CHOOSE - START TO CONFIRM", "ELEGIR - START PARA CONFIRMAR")
+    cpp = cpp.replace("UP/DOWN TO CHOOSE - START TO CONFIRM", "TOCA UNA OPCION PARA JUGAR")
     title_cpp.write_text(cpp, encoding="utf-8")
 
 # ---------------------------------------------------------------------------
