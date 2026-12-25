@@ -29,9 +29,24 @@ new_bg = r'''def make_title_bg() -> Canvas:
     with open(encoded_path, "r", encoding="ascii") as handle:
         encoded = handle.read().strip()
     source = Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGB")
+    # The supplied scene was nearly monochrome. Re-map its luminance to a
+    # restrained Konoha palette before adding the hand-drawn pixel fighters.
+    from PIL import ImageOps
+    source = source.convert("L")
+    source = ImageOps.colorize(
+        source,
+        black=(18, 27, 48),
+        white=(218, 194, 151),
+        blackpoint=8,
+        whitepoint=238,
+    ).convert("RGB")
     # Work at the source's pixel-art resolution so the fighters stay crisp.
     source = source.resize((80, 60), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(source)
+    # Warm village ground fills the lower edge on wide Android screens.
+    draw.rectangle((0, 51, 79, 59), fill=(73, 58, 48))
+    draw.line((0, 51, 79, 51), fill=(154, 119, 76))
+    draw.line((0, 54, 79, 54), fill=(92, 72, 56))
 
     # Original Naruto-inspired orange-clad ninja, placed at the left edge.
     # The sprite is intentionally small so the approved central logo and menu
@@ -129,8 +144,8 @@ new_logo = r'''def make_logo() -> Canvas:
                     if bits & (1 << row):
                         c.rect(bx + col * scale, y + row * scale, scale, scale, color)
 
-    draw_word("NARUTO", 4, 5, 1, 2)
-    draw_word("ULTIMATE FIGHTER", 1, 43, 13, 1)
+    draw_word("NARUTO", 4, 5, 12, 2)
+    draw_word("ULTIMATE FIGHTER", 1, 43, 2, 1)
     return c'''
 
 gen = replace_function(gen, "make_title_bg", new_bg)
