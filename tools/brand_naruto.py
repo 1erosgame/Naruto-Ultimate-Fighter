@@ -307,7 +307,7 @@ if select_decl not in select_h:
     raise RuntimeError("Could not find SelectScreen declarations")
 select_h = select_h.replace(
     select_decl,
-    select_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;"
+    select_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;\n    [[nodiscard]] bool acceptsTouchInput() const override { return true; }"
 )
 select_h = select_h.replace("    int fade_ = 0;", "    int fade_ = 0;\n    int lastTouchFinger_ = -1;")
 select_header.write_text(select_h, encoding="utf-8")
@@ -378,7 +378,7 @@ stage_decl = "    void update(double dt, const InputState& input) override;\n   
 if stage_decl not in stage_h: raise RuntimeError("Could not find StageSelectScreen declarations")
 stage_h = stage_h.replace(
     stage_decl,
-    stage_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;"
+    stage_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;\n    [[nodiscard]] bool acceptsTouchInput() const override { return true; }"
 )
 stage_h = stage_h.replace("    long long tick_ = 0;", "    long long tick_ = 0;\n    int lastTouchFinger_ = -1;")
 stage_header.write_text(stage_h, encoding="utf-8")
