@@ -19,89 +19,42 @@ gen_path = ROOT / "tools/screenpack/gen.py"
 gen = gen_path.read_text(encoding="utf-8")
 
 new_bg = r'''def make_title_bg() -> Canvas:
-    """Build the title scene from the supplied village art and two original pixel fighters."""
-    import base64
-    import io
+    """Create a colorful, readable pixel-art Konoha title scene."""
     from PIL import Image, ImageDraw
-
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    encoded_path = os.path.join(root, "assets", "title_konoha.png.b64")
-    with open(encoded_path, "r", encoding="ascii") as handle:
-        encoded = handle.read().strip()
-    source = Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGB")
-    # The supplied scene was nearly monochrome. Re-map its luminance to a
-    # restrained Konoha palette before adding the hand-drawn pixel fighters.
-    from PIL import ImageOps
-    source = source.convert("L")
-    source = ImageOps.colorize(
-        source,
-        black=(18, 27, 48),
-        white=(218, 194, 151),
-        blackpoint=8,
-        whitepoint=238,
-    ).convert("RGB")
-    # Work at the source's pixel-art resolution so the fighters stay crisp.
-    source = source.resize((80, 60), Image.Resampling.NEAREST)
-    draw = ImageDraw.Draw(source)
-    # Warm village ground fills the lower edge on wide Android screens.
-    draw.rectangle((0, 51, 79, 59), fill=(73, 58, 48))
-    draw.line((0, 51, 79, 51), fill=(154, 119, 76))
-    draw.line((0, 54, 79, 54), fill=(92, 72, 56))
-
-    # Original Naruto-inspired orange-clad ninja, placed at the left edge.
-    # The sprite is intentionally small so the approved central logo and menu
-    # remain readable on a phone in landscape orientation.
-    orange = (224, 112, 35)
-    orange_light = (255, 184, 66)
-    skin = (238, 176, 132)
-    hair = (246, 202, 74)
-    dark = (35, 31, 48)
-    metal = (178, 190, 202)
-    # legs and sandals
-    draw.rectangle((8, 48, 11, 57), fill=dark)
-    draw.rectangle((14, 48, 17, 57), fill=dark)
-    draw.rectangle((7, 56, 12, 59), fill=(25, 23, 31))
-    draw.rectangle((14, 56, 19, 59), fill=(25, 23, 31))
-    # jacket, arms and face
-    draw.rectangle((7, 35, 18, 49), fill=orange)
-    draw.rectangle((5, 38, 7, 47), fill=orange_light)
-    draw.rectangle((18, 38, 20, 47), fill=orange_light)
-    draw.rectangle((9, 29, 16, 36), fill=skin)
-    draw.rectangle((8, 26, 17, 30), fill=hair)
-    draw.point((7, 29), fill=hair)
-    draw.point((18, 29), fill=hair)
-    draw.rectangle((9, 31, 10, 32), fill=dark)
-    draw.rectangle((15, 31, 16, 32), fill=dark)
-    draw.rectangle((11, 34, 14, 34), fill=(170, 75, 65))
-    # forehead protector and village plate
-    draw.rectangle((9, 27, 16, 28), fill=dark)
-    draw.rectangle((11, 27, 14, 28), fill=metal)
-    draw.point((12, 27), fill=(75, 90, 110))
-    # jacket zipper and shoulder details
-    draw.line((13, 36, 13, 47), fill=orange_light)
-    draw.rectangle((8, 40, 10, 42), fill=(190, 60, 40))
-
-    # Original dark-haired rival ninja on the right, in blue clothing.
-    blue = (48, 75, 126)
-    blue_light = (92, 126, 184)
-    hair2 = (29, 32, 47)
-    draw.rectangle((62, 48, 65, 57), fill=dark)
-    draw.rectangle((69, 48, 72, 57), fill=dark)
-    draw.rectangle((61, 56, 66, 59), fill=(25, 23, 31))
-    draw.rectangle((69, 56, 74, 59), fill=(25, 23, 31))
-    draw.rectangle((61, 35, 73, 49), fill=blue)
-    draw.rectangle((59, 38, 61, 47), fill=blue_light)
-    draw.rectangle((72, 38, 75, 47), fill=blue_light)
-    draw.rectangle((64, 29, 70, 36), fill=skin)
-    draw.polygon([(62, 30), (63, 24), (66, 27), (69, 23), (73, 29), (71, 32), (70, 28), (67, 30)], fill=hair2)
-    draw.rectangle((64, 31, 65, 32), fill=(180, 45, 50))
-    draw.rectangle((69, 31, 70, 32), fill=dark)
-    draw.rectangle((64, 27, 70, 28), fill=dark)
-    draw.rectangle((66, 27, 68, 28), fill=metal)
-    draw.line((67, 36, 67, 47), fill=blue_light)
-    draw.rectangle((63, 40, 65, 42), fill=(35, 48, 82))
-
-    # Enlarge without smoothing: hard pixels are part of the game's visual style.
+    source = Image.new("RGB", (80, 60), (91, 151, 194))
+    d = ImageDraw.Draw(source)
+    # Sky, distant mountains and Hokage monument.
+    d.rectangle((0, 0, 79, 30), fill=(103, 169, 207))
+    d.rectangle((0, 26, 79, 43), fill=(80, 139, 111))
+    d.polygon([(0, 31), (12, 17), (24, 30), (37, 14), (51, 31), (65, 18), (79, 30)], fill=(93, 117, 119))
+    d.polygon([(0, 34), (13, 22), (27, 35), (42, 21), (58, 34), (72, 23), (79, 29)], fill=(125, 145, 130))
+    # Village buildings with warm tiled roofs.
+    for x, y, w, h in [(1,34,17,15),(20,31,16,18),(43,33,15,16),(63,35,16,14)]:
+        d.rectangle((x,y,x+w,y+h), fill=(224, 190, 139))
+        d.polygon([(x-2,y+2),(x+w//2,y-5),(x+w+2,y+2)], fill=(151,65,52))
+        d.line((x,y+5,x+w,y+5), fill=(116,77,62))
+        d.rectangle((x+4,y+8,x+7,y+12), fill=(74,111,137))
+    # Trees and ground.
+    for x,y in [(3,31),(17,34),(39,33),(59,32),(76,34)]:
+        d.rectangle((x,y,x+2,48), fill=(92,65,43))
+        d.rectangle((x-3,y-5,x+5,y+2), fill=(45,112,69))
+    d.rectangle((0,49,79,59), fill=(104,82,58))
+    d.line((0,49,79,49), fill=(174,139,87))
+    # Pixel-art Naruto, orange outfit, left side.
+    d.rectangle((7,43,11,56), fill=(37,39,53)); d.rectangle((15,43,19,56), fill=(37,39,53))
+    d.rectangle((6,34,20,47), fill=(230,111,31)); d.rectangle((8,27,18,36), fill=(239,184,139))
+    d.polygon([(7,29),(8,22),(12,26),(15,20),(19,27),(21,30),(17,28),(14,30)], fill=(246,198,65))
+    d.rectangle((9,29,11,30), fill=(36,35,46)); d.rectangle((16,29,18,30), fill=(36,35,46))
+    d.rectangle((10,25,18,26), fill=(51,53,65)); d.rectangle((12,25,16,26), fill=(183,194,202))
+    d.line((13,36,13,45), fill=(255,187,67))
+    # Pixel-art Sasuke, dark hair and blue outfit, right side.
+    d.rectangle((61,43,65,56), fill=(33,36,49)); d.rectangle((70,43,74,56), fill=(33,36,49))
+    d.rectangle((59,34,75,47), fill=(49,77,132)); d.rectangle((63,27,72,36), fill=(238,184,144))
+    d.polygon([(60,29),(61,21),(66,26),(69,19),(76,27),(73,31),(70,27),(66,30)], fill=(34,34,48))
+    d.rectangle((64,29,66,30), fill=(168,39,48)); d.rectangle((70,29,72,30), fill=(39,39,52))
+    d.rectangle((63,25,72,26), fill=(47,47,60)); d.rectangle((66,25,69,26), fill=(180,190,203))
+    d.line((67,36,67,45), fill=(106,143,201))
+    # Scale nearest-neighbour for crisp pixels, then map into engine palette.
     source = source.resize((320, 240), Image.Resampling.NEAREST)
     palette_image = Image.new("P", (1, 1))
     palette_values = [255, 0, 255]
@@ -109,7 +62,6 @@ new_bg = r'''def make_title_bg() -> Canvas:
         palette_values.extend((red, green, blue))
     palette_image.putpalette(palette_values)
     indexed = source.quantize(palette=palette_image, dither=Image.Dither.NONE)
-
     canvas = Canvas(320, 240)
     canvas.px[:] = bytes(indexed.getdata())
     return canvas'''
