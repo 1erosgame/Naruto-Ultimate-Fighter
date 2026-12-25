@@ -19,26 +19,81 @@ gen_path = ROOT / "tools/screenpack/gen.py"
 gen = gen_path.read_text(encoding="utf-8")
 
 new_bg = r'''def make_title_bg() -> Canvas:
-    """Load the approved Konoha pixel-art scene into the real MUGEN title sprite."""
+    """Build the title scene from the supplied village art and two original pixel fighters."""
     import base64
     import io
-    from PIL import Image
+    from PIL import Image, ImageDraw
 
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     encoded_path = os.path.join(root, "assets", "title_konoha.png.b64")
     with open(encoded_path, "r", encoding="ascii") as handle:
         encoded = handle.read().strip()
-    source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGB")
-    source = source.resize((320, 240), Image.Resampling.LANCZOS)
+    source = Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGB")
+    # Work at the source's pixel-art resolution so the fighters stay crisp.
+    source = source.resize((80, 60), Image.Resampling.NEAREST)
+    draw = ImageDraw.Draw(source)
 
-    # Palette index zero is MUGEN transparency. Reserve it for magenta, which
-    # does not occur in the scene, and quantize into the remaining 255 colours.
+    # Original Naruto-inspired orange-clad ninja, placed at the left edge.
+    # The sprite is intentionally small so the approved central logo and menu
+    # remain readable on a phone in landscape orientation.
+    orange = (224, 112, 35)
+    orange_light = (255, 184, 66)
+    skin = (238, 176, 132)
+    hair = (246, 202, 74)
+    dark = (35, 31, 48)
+    metal = (178, 190, 202)
+    # legs and sandals
+    draw.rectangle((8, 48, 11, 57), fill=dark)
+    draw.rectangle((14, 48, 17, 57), fill=dark)
+    draw.rectangle((7, 56, 12, 59), fill=(25, 23, 31))
+    draw.rectangle((14, 56, 19, 59), fill=(25, 23, 31))
+    # jacket, arms and face
+    draw.rectangle((7, 35, 18, 49), fill=orange)
+    draw.rectangle((5, 38, 7, 47), fill=orange_light)
+    draw.rectangle((18, 38, 20, 47), fill=orange_light)
+    draw.rectangle((9, 29, 16, 36), fill=skin)
+    draw.rectangle((8, 26, 17, 30), fill=hair)
+    draw.point((7, 29), fill=hair)
+    draw.point((18, 29), fill=hair)
+    draw.rectangle((9, 31, 10, 32), fill=dark)
+    draw.rectangle((15, 31, 16, 32), fill=dark)
+    draw.rectangle((11, 34, 14, 34), fill=(170, 75, 65))
+    # forehead protector and village plate
+    draw.rectangle((9, 27, 16, 28), fill=dark)
+    draw.rectangle((11, 27, 14, 28), fill=metal)
+    draw.point((12, 27), fill=(75, 90, 110))
+    # jacket zipper and shoulder details
+    draw.line((13, 36, 13, 47), fill=orange_light)
+    draw.rectangle((8, 40, 10, 42), fill=(190, 60, 40))
+
+    # Original dark-haired rival ninja on the right, in blue clothing.
+    blue = (48, 75, 126)
+    blue_light = (92, 126, 184)
+    hair2 = (29, 32, 47)
+    draw.rectangle((62, 48, 65, 57), fill=dark)
+    draw.rectangle((69, 48, 72, 57), fill=dark)
+    draw.rectangle((61, 56, 66, 59), fill=(25, 23, 31))
+    draw.rectangle((69, 56, 74, 59), fill=(25, 23, 31))
+    draw.rectangle((61, 35, 73, 49), fill=blue)
+    draw.rectangle((59, 38, 61, 47), fill=blue_light)
+    draw.rectangle((72, 38, 75, 47), fill=blue_light)
+    draw.rectangle((64, 29, 70, 36), fill=skin)
+    draw.polygon([(62, 30), (63, 24), (66, 27), (69, 23), (73, 29), (71, 32), (70, 28), (67, 30)], fill=hair2)
+    draw.rectangle((64, 31, 65, 32), fill=(180, 45, 50))
+    draw.rectangle((69, 31, 70, 32), fill=dark)
+    draw.rectangle((64, 27, 70, 28), fill=dark)
+    draw.rectangle((66, 27, 68, 28), fill=metal)
+    draw.line((67, 36, 67, 47), fill=blue_light)
+    draw.rectangle((63, 40, 65, 42), fill=(35, 48, 82))
+
+    # Enlarge without smoothing: hard pixels are part of the game's visual style.
+    source = source.resize((320, 240), Image.Resampling.NEAREST)
     palette_image = Image.new("P", (1, 1))
     palette_values = [255, 0, 255]
     for red, green, blue in PALETTE[1:]:
         palette_values.extend((red, green, blue))
     palette_image.putpalette(palette_values)
-    indexed = source.quantize(palette=palette_image, dither=Image.Dither.FLOYDSTEINBERG)
+    indexed = source.quantize(palette=palette_image, dither=Image.Dither.NONE)
 
     canvas = Canvas(320, 240)
     canvas.px[:] = bytes(indexed.getdata())
