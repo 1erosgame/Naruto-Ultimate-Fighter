@@ -1,9 +1,18 @@
 {
   "character": "Sasuke",
-  "status": "prototype_not_playable",
+  "status": "frames_extracted_needs_animation_review",
   "engine_target": "MUGEN-compatible Anifight",
   "facing": "right",
   "canvas_reference": {"width": 96, "height": 128},
+  "source_sheet": "sasuke_pixel_prototype.png (provided during development; not yet committed as binary)",
+  "extraction": {
+    "method": "alpha-connected components",
+    "component_count": 35,
+    "threshold_alpha": 24,
+    "padding_pixels": 3,
+    "individual_frames": "frame_01.png through frame_35.png",
+    "warning": "Connected components are provisional crops, not verified animation frames. Some effects and character parts may touch or be split; manual review is required."
+  },
   "planned_actions": [
     "idle", "walk_forward", "walk_back", "run",
     "jump", "crouch", "light_punch", "heavy_punch",
@@ -11,5 +20,5 @@
   ],
   "required_files": ["sasuke.def", "sasuke.sff", "sasuke.air", "sasuke.cns", "sasuke.cmd"],
   "integration_ready": false,
-  "notes": "Frames still require manual cleanup, frame mapping, timing, and collision-box authoring."
+  "notes": "Do not register as playable until frame mapping, frame timing, collision boxes, character physics, command definitions, SFF packaging, and Android fight testing are complete."
 }
