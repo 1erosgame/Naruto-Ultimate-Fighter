@@ -1,0 +1,78 @@
+name: Build Ultimate MUGEN Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ultimate-mugen-android]
+    paths:
+      - '.github/workflows/android-ultimate-mugen.yml'
+      - 'assets/**'
+      - 'README.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ultimate-mugen-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Naruto Ultimate Fighter integration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-34
+            ndk;27.1.12297006
+
+      - name: Configure Android NDK
+        shell: bash
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - name: Install Rust and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            engine -> target
+
+      - name: Download Ultimate MUGEN engine source
+        run: |
+          git clone --depth 1 --branch v0.318.2 https://github.com/juninmd/ultimate-mugen.git engine
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --version 0.9.6 --locked
+
+      - name: Build Android APK
+        working-directory: engine
+        env:
+          CARGO_TERM_COLOR: always
+          CARGO_INCREMENTAL: 0
+        run: cargo apk build -p ultimate-mugen --lib --release --target aarch64-linux-android
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naruto-Ultimate-Fighter-Android-prototype
+          path: engine/target/release/apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
