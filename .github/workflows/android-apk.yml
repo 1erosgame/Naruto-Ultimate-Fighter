@@ -47,6 +47,7 @@ jobs:
           cp engine/LICENSE THIRD_PARTY_LICENSES/ANIFIGHT-MIT.txt
           rm -rf engine
           python3 tools/brand_naruto.py
+          python3 tools/sasuke/build_character.py
 
       - name: Build debug APK
         run: |
