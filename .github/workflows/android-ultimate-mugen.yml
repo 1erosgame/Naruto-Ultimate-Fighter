@@ -60,6 +60,10 @@ jobs:
         run: |
           git clone --depth 1 --branch v0.318.2 https://github.com/juninmd/ultimate-mugen.git engine
 
+      - name: Patch upstream visibility path for Rust compilation
+        working-directory: engine
+        run: sed -i 's/pub(in crate::vfx)/pub(in crate::fight::vfx)/' src/fight/vfx/sheet/kind.rs
+
       - name: Install cargo-apk
         run: cargo install cargo-apk --version 0.9.6 --locked
 
