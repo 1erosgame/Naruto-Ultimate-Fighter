@@ -1,0 +1,15 @@
+{
+  "character": "Sasuke",
+  "status": "prototype_not_playable",
+  "engine_target": "MUGEN-compatible Anifight",
+  "facing": "right",
+  "canvas_reference": {"width": 96, "height": 128},
+  "planned_actions": [
+    "idle", "walk_forward", "walk_back", "run",
+    "jump", "crouch", "light_punch", "heavy_punch",
+    "kick", "hit", "guard", "chidori"
+  ],
+  "required_files": ["sasuke.def", "sasuke.sff", "sasuke.air", "sasuke.cns", "sasuke.cmd"],
+  "integration_ready": false,
+  "notes": "Frames still require manual cleanup, frame mapping, timing, and collision-box authoring."
+}
