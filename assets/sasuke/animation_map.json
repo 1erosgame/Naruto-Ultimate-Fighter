@@ -1,62 +1,20 @@
 {
   "character": "Sasuke Uchiha",
-  "status": "provisional_animation_map",
+  "status": "source_frames_extracted_builder_ready",
   "source": "sasuke_pixel_prototype.png",
-  "facing": "right",
-  "frame_numbering": "1-based; filenames frame_01.png ... frame_35.png",
+  "frame_archive": "assets/sasuke/frames.zip (35 transparent PNG crops, numbered frame_01.png to frame_35.png)",
+  "ordering": "top-to-bottom sprite rows, left-to-right within each row",
   "groups": {
-    "idle_candidate": {
-      "frames": [1, 2, 3, 4],
-      "suggested_frame_time": 8,
-      "confidence": "medium",
-      "note": "Four near-identical standing poses; use as breathing/idle only after checking pixel alignment."
-    },
-    "movement_candidate": {
-      "frames": [5, 6, 7, 8, 9, 10, 11],
-      "suggested_frame_time": 6,
-      "confidence": "low",
-      "note": "Mixed low and upright locomotion poses. Do not yet label as a complete walk cycle."
-    },
-    "run_candidate": {
-      "frames": [12, 13, 14, 15, 16, 17],
-      "suggested_frame_time": 5,
-      "confidence": "medium",
-      "note": "Forward-leaning running sequence."
-    },
-    "evasion_or_jump_candidate": {
-      "frames": [18, 19, 20, 21],
-      "suggested_frame_time": 5,
-      "confidence": "low",
-      "note": "Compact airborne/low poses; exact action needs frame-by-frame review."
-    },
-    "attack_candidate_a": {
-      "frames": [22, 23, 24, 25, 26, 27, 28, 29],
-      "suggested_frame_time": 5,
-      "confidence": "low",
-      "note": "Mixed arm and leg attack poses; split into individual moves before authoring AIR actions."
-    },
-    "kick_or_recovery_candidate": {
-      "frames": [30, 31],
-      "suggested_frame_time": 6,
-      "confidence": "low",
-      "note": "Two upright poses; insufficient alone for a complete kick animation."
-    },
-    "chidori_candidate": {
-      "frames": [32, 33, 34, 35],
-      "suggested_frame_time": 6,
-      "confidence": "medium",
-      "note": "Contains blue lightning effects; separate effect layers from Sasuke before final SFF packing."
-    }
+    "idle": {"frames":[1,2,3,4],"action_group":0,"frame_time":8,"confidence":"medium"},
+    "walk": {"frames":[5,6,7,8,9,10,11],"action_group":20,"frame_time":6,"confidence":"medium"},
+    "run": {"frames":[12,13,14,15,16,17],"action_group":40,"frame_time":5,"confidence":"medium"},
+    "jump_candidate": {"frames":[18,19,20,21],"action_group":50,"frame_time":5,"confidence":"low"},
+    "light_attack_candidate": {"frames":[22,23,24,25],"action_group":200,"frame_time":5,"confidence":"low"},
+    "attack_followup_candidate": {"frames":[26,27,28],"action_group":210,"frame_time":5,"confidence":"low"},
+    "kick_candidate": {"frames":[29,30,31],"action_group":220,"frame_time":6,"confidence":"low"},
+    "chidori_candidate": {"frames":[32,33,34,35],"action_group":300,"frame_time":6,"confidence":"medium"}
   },
-  "not_yet_available": [
-    "verified walk cycle",
-    "verified jump start/air/landing",
-    "guard",
-    "hit reaction",
-    "knockdown/get-up",
-    "complete punch and kick cycles",
-    "special-move startup/active/recovery timing"
-  ],
-  "integration_ready": false,
-  "next_work": "Manually validate frame groups, align feet/origin across frames, define collision boxes, and only then create AIR/CNS/CMD/DEF and SFF."
+  "missing_or_unverified": ["guard","hit reaction","knockdown/get-up","victory","Amaterasu","Susano'o","verified collision boxes","verified startup/active/recovery timing"],
+  "integration_notes": "Frames have been extracted from the transparent prototype and palette-optimized. Some Chidori effects may still be merged with the character silhouette. Animation labels and timing remain provisional; SFF/AIR generation is experimental and requires engine/device validation.",
+  "integration_ready": false
 }
