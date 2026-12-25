@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAME_DIR = ROOT / "assets" / "sasuke" / "frames"
-FRAME_ARCHIVE = ROOT / "assets" / "sasuke" / "frames.zip"
+FRAME_ARCHIVE = ROOT / "assets" / "sasuke" / "sasuke_frames_upload.zip"
 OUT = ROOT / "local_chars" / "sasuke"
 SELECT = ROOT / "tools" / "screenpack" / "data" / "select.def"
 
