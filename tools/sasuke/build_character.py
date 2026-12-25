@@ -132,8 +132,7 @@ def main():
             data = bytearray(indexed.tobytes())
             alpha = rgba.getchannel("A").tobytes()
             for p, a in enumerate(alpha):
-                if a < 16:
-                    data[p] = 0
+                data[p] = 0 if a < 16 else data[p] + 1
             pal_image = Image.frombytes("P", rgba.size, bytes(data))
             entries.append((0, index, pal_image))
             index += 1
