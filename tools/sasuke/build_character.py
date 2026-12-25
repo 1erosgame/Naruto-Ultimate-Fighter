@@ -8,10 +8,12 @@ prints a clear skip and leaves the reference roster untouched.
 from pathlib import Path
 import struct
 import sys
+import zipfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAME_DIR = ROOT / "assets" / "sasuke" / "frames"
+FRAME_ARCHIVE = ROOT / "assets" / "sasuke" / "frames.zip"
 OUT = ROOT / "local_chars" / "sasuke"
 SELECT = ROOT / "tools" / "screenpack" / "data" / "select.def"
 
@@ -90,6 +92,10 @@ def write_sff(path, entries, palette):
 
 
 def main():
+    if not FRAME_DIR.is_dir() and FRAME_ARCHIVE.is_file():
+        FRAME_DIR.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(FRAME_ARCHIVE) as archive:
+            archive.extractall(FRAME_DIR.parent)
     files = [FRAME_DIR / f"frame_{i:02d}.png" for i in range(1, 36)]
     missing = [p.name for p in files if not p.is_file()]
     if missing:
