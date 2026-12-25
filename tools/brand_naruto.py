@@ -362,11 +362,8 @@ select_draw = """    renderer.fillRect(7.0f, 7.0f, 57.0f, 22.0f, Color::rgba8(20
     if (Font* backFont = fonts.get(1)) {
         backFont->draw(renderer, 15.0f, 13.0f, "< VOLVER", 0, TextAlign::Left,
                        Color{1.0f, 1.0f, 1.0f, 1.0f});
-        hint = fonts.get(1);
-        if (hint != nullptr) {
-            hint->draw(renderer, middleX, 218.0f, "TOCA UN PERSONAJE PARA ELEGIR", 0,
+        backFont->draw(renderer, middleX, 218.0f, "TOCA UN PERSONAJE PARA ELEGIR", 0,
                        TextAlign::Center, kHintColor);
-        }
     }
 
 """
