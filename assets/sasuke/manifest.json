@@ -1,24 +1,29 @@
 {
   "character": "Sasuke",
-  "status": "frames_extracted_needs_animation_review",
+  "status": "builder_added_source_frames_not_committed",
   "engine_target": "MUGEN-compatible Anifight",
   "facing": "right",
   "canvas_reference": {"width": 96, "height": 128},
-  "source_sheet": "sasuke_pixel_prototype.png (provided during development; not yet committed as binary)",
+  "source_sheet": "sasuke_pixel_prototype.png (development attachment; not yet committed to repository)",
   "extraction": {
     "method": "alpha-connected components",
     "component_count": 35,
-    "threshold_alpha": 24,
-    "padding_pixels": 3,
     "individual_frames": "frame_01.png through frame_35.png",
-    "warning": "Connected components are provisional crops, not verified animation frames. Some effects and character parts may touch or be split; manual review is required."
+    "warning": "Crops are provisional; some effects and character parts may touch or be split."
+  },
+  "animation_map": "animation_map.json",
+  "build_pipeline": {
+    "script": "tools/sasuke/build_character.py",
+    "input_directory": "assets/sasuke/frames/",
+    "expected_files": "frame_01.png through frame_35.png",
+    "outputs": ["local_chars/sasuke/sasuke.def", "sasuke.sff", "sasuke.air", "sasuke.cns", "sasuke.cmd"],
+    "format": "MUGEN SFF v1 + AIR/DEF/CNS/CMD",
+    "workflow_step": "Runs during Android APK build; skips cleanly while source frame PNGs are absent."
   },
   "planned_actions": [
-    "idle", "walk_forward", "walk_back", "run",
-    "jump", "crouch", "light_punch", "heavy_punch",
-    "kick", "hit", "guard", "chidori"
+    "idle", "walk", "run", "air_or_evade",
+    "attack_a", "kick_candidate", "chidori"
   ],
-  "required_files": ["sasuke.def", "sasuke.sff", "sasuke.air", "sasuke.cns", "sasuke.cmd"],
   "integration_ready": false,
-  "notes": "Do not register as playable until frame mapping, frame timing, collision boxes, character physics, command definitions, SFF packaging, and Android fight testing are complete."
+  "notes": "The build generator and MUGEN package writer are committed, but the 35 PNG source frames are not yet in the repository. The generated actions are provisional and require manual animation/hitbox review and Android fight testing. Chidori is not yet wired to a custom command/state."
 }
