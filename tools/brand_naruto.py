@@ -296,4 +296,147 @@ strings.parent.mkdir(parents=True, exist_ok=True)
 strings.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">Naruto Ultimate Fighter</string>\n</resources>\n''', encoding="utf-8")
 
 
+
+# ---------------------------------------------------------------------------
+# Phone-first navigation for character and stage selection.
+# These screens deliberately use direct taps instead of showing the fight pad.
+select_header = ROOT / "app/src/main/cpp/engine/screens/select_screen.h"
+select_h = select_header.read_text(encoding="utf-8")
+select_decl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;"
+if select_decl not in select_h:
+    raise RuntimeError("Could not find SelectScreen declarations")
+select_h = select_h.replace(
+    select_decl,
+    select_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;"
+)
+select_h = select_h.replace("    int fade_ = 0;", "    int fade_ = 0;\n    int lastTouchFinger_ = -1;")
+select_header.write_text(select_h, encoding="utf-8")
+
+select_cpp = ROOT / "app/src/main/cpp/engine/screens/select_screen.cpp"
+select_c = select_cpp.read_text(encoding="utf-8")
+select_touch = """void SelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
+    if (contacts.empty()) {
+        lastTouchFinger_ = -1;
+        return;
+    }
+    const touchpad::Contact& finger = contacts.front();
+    if (finger.id == lastTouchFinger_) return;
+    lastTouchFinger_ = finger.id;
+
+    float x = 0.0f;
+    float y = 0.0f;
+    if (engine() == nullptr) return;
+    engine()->renderer().framebufferToVirtual(finger.x, finger.y, &x, &y);
+
+    // A persistent, visible back control in the upper-left corner.
+    if (x >= 8.0f && x <= 62.0f && y >= 8.0f && y <= 29.0f) {
+        if (p1Cell_ >= 0) cancel();
+        else engine()->popScreen();
+        return;
+    }
+
+    const SelectInfo& info = game_.system().select;
+    const float stepX = info.cellSize.x + static_cast<float>(info.cellSpacing);
+    const float stepY = info.cellSize.y + static_cast<float>(info.cellSpacing);
+    const int column = static_cast<int>((x - info.pos.x) / stepX);
+    const int row = static_cast<int>((y - info.pos.y) / stepY);
+    if (column < 0 || column >= info.columns || row < 0 || row >= info.rows) return;
+    const int cell = row * std::max(1, info.columns) + column;
+    if (!canLandOn(cell)) return;
+
+    row_ = row;
+    column_ = column;
+    confirm();
+}
+
+"""
+if "void SelectScreen::touch(" not in select_c:
+    anchor = "void SelectScreen::update(double dt, const InputState& input) {"
+    if anchor not in select_c: raise RuntimeError("Could not find SelectScreen update")
+    select_c = select_c.replace(anchor, select_touch + anchor, 1)
+
+# Draw a back chip and concise Spanish instructions on character select.
+select_draw_anchor = "    if (info.fadeInTime > 0 && fade_ < info.fadeInTime) {"
+select_draw = """    renderer.fillRect(7.0f, 7.0f, 57.0f, 22.0f, Color::rgba8(20, 28, 48, 230));
+    renderer.fillRect(7.0f, 7.0f, 57.0f, 1.0f, Color::rgba8(120, 220, 255));
+    if (Font* backFont = fonts.get(1)) {
+        backFont->draw(renderer, 15.0f, 13.0f, "< VOLVER", 0, TextAlign::Left,
+                       Color{1.0f, 1.0f, 1.0f, 1.0f});
+        hint = fonts.get(1);
+        if (hint != nullptr) {
+            hint->draw(renderer, middleX, 218.0f, "TOCA UN PERSONAJE PARA ELEGIR", 0,
+                       TextAlign::Center, kHintColor);
+        }
+    }
+
+"""
+if select_draw_anchor not in select_c: raise RuntimeError("Could not find SelectScreen draw fade anchor")
+select_c = select_c.replace(select_draw_anchor, select_draw + select_draw_anchor, 1)
+select_cpp.write_text(select_c, encoding="utf-8")
+
+# Stage selection uses the same tap-to-choose and visible back affordance.
+stage_header = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.h"
+stage_h = stage_header.read_text(encoding="utf-8")
+stage_decl = "    void update(double dt, const InputState& input) override;\n    void draw(Renderer& renderer) override;"
+if stage_decl not in stage_h: raise RuntimeError("Could not find StageSelectScreen declarations")
+stage_h = stage_h.replace(
+    stage_decl,
+    stage_decl + "\n    void touch(const std::vector<touchpad::Contact>& contacts) override;"
+)
+stage_h = stage_h.replace("    long long tick_ = 0;", "    long long tick_ = 0;\n    int lastTouchFinger_ = -1;")
+stage_header.write_text(stage_h, encoding="utf-8")
+
+stage_cpp = ROOT / "app/src/main/cpp/engine/screens/stage_select_screen.cpp"
+stage_c = stage_cpp.read_text(encoding="utf-8")
+stage_touch = """void StageSelectScreen::touch(const std::vector<touchpad::Contact>& contacts) {
+    if (contacts.empty()) {
+        lastTouchFinger_ = -1;
+        return;
+    }
+    const touchpad::Contact& finger = contacts.front();
+    if (finger.id == lastTouchFinger_ || launched_ || engine() == nullptr) return;
+    lastTouchFinger_ = finger.id;
+
+    float x = 0.0f;
+    float y = 0.0f;
+    engine()->renderer().framebufferToVirtual(finger.x, finger.y, &x, &y);
+    if (x >= 8.0f && x <= 62.0f && y >= 8.0f && y <= 29.0f) {
+        if (onCancel_) onCancel_();
+        engine()->popScreen();
+        return;
+    }
+
+    const int row = static_cast<int>((y - kListTop) / kRowStep);
+    if (row < 0 || row >= kVisibleRows) return;
+    const int index = firstVisible_ + row;
+    if (index < 0 || index >= stageCount()) return;
+    selected_ = index;
+    choose(stageAt(selected_));
+}
+
+"""
+if "void StageSelectScreen::touch(" not in stage_c:
+    anchor = "void StageSelectScreen::update(double dt, const InputState& input) {"
+    if anchor not in stage_c: raise RuntimeError("Could not find StageSelectScreen update")
+    stage_c = stage_c.replace(anchor, stage_touch + anchor, 1)
+
+stage_draw_anchor = "    if (font != nullptr) {\n        font->draw(renderer, middleX, kHeadingY, \"SELECT STAGE\""
+stage_draw = """    renderer.fillRect(7.0f, 7.0f, 57.0f, 22.0f, Color::rgba8(20, 28, 48, 230));
+    renderer.fillRect(7.0f, 7.0f, 57.0f, 1.0f, Color::rgba8(120, 220, 255));
+"""
+if stage_draw_anchor not in stage_c: raise RuntimeError("Could not find StageSelectScreen draw heading")
+stage_c = stage_c.replace(stage_draw_anchor, stage_draw + stage_draw_anchor, 1)
+stage_c = stage_c.replace('"SELECT STAGE"', '"ELEGIR ESCENARIO"')
+stage_c = stage_c.replace('"UP/DOWN TO CHOOSE - A TO FIGHT - B TO GO BACK"',
+                          '"TOCA UN ESCENARIO PARA PELEAR"')
+stage_c = stage_c.replace('"SELECT STAGE"', '"ELEGIR ESCENARIO"')
+# Add the back label after the stage font has been resolved.
+stage_c = stage_c.replace(
+    '    if (font != nullptr) {\n        font->draw(renderer, middleX, kHeadingY, "ELEGIR ESCENARIO"',
+    '    if (font != nullptr) {\n        font->draw(renderer, 15.0f, 13.0f, "< VOLVER", 0, TextAlign::Left, kTextColor);\n        font->draw(renderer, middleX, kHeadingY, "ELEGIR ESCENARIO"',
+    1
+)
+stage_cpp.write_text(stage_c, encoding="utf-8")
+
+
 print("Naruto Ultimate Fighter branding applied.")
